@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototip 4 • Matematik Defterim (2204-B)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #fdfaf3;
+      --paper-line: #ede4d3;
+      --ink: #232a33;
+      --ink-soft: #5f6c7b;
+      --accent: #18a999;
+      --accent-ink: #ffffff;
+      --accent-tint: #dff7f3;
+      --highlight: #ffe066;
+      --tape: rgba(255, 224, 102, 0.65);
+    }
+
+    body.theme-calm {
+      --paper: #f2fbf8;
+      --paper-line: #d3eee6;
+      --accent: #12b886;
+      --accent-tint: #d6f5ec;
+      --highlight: #ffe066;
+      --tape: rgba(150, 242, 215, 0.72);
+    }
+
+    body.theme-anxious {
+      --paper: #f6f7fd;
+      --paper-line: #e2e6f7;
+      --accent: #7484d6;
+      --accent-tint: #e8ecfa;
+      --highlight: #ffe699;
+      --tape: rgba(197, 206, 245, 0.7);
+    }
+
+    body.theme-shy {
+      --paper: #fff5f7;
+      --paper-line: #fadbe3;
+      --accent: #f06595;
+      --accent-tint: #ffe0eb;
+      --highlight: #ffde7a;
+      --tape: rgba(255, 194, 212, 0.75);
+    }
+
+    body.theme-tired {
+      --paper: #fff9ee;
+      --paper-line: #f5e5c6;
+      --accent: #f59f00;
+      --accent-tint: #ffefd1;
+      --highlight: #ffe680;
+      --tape: rgba(255, 216, 138, 0.75);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
+      background-size: 26px 26px;
+      min-height: 100vh;
+      transition: background-color 0.45s ease;
+    }
+
+    .font-hand { font-family: 'Caveat', cursive; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+
+    /* El çizimi defter sayfası görünümü */
+    .notebook-sheet {
+      background: #fffdf9;
+      border: 2px solid var(--ink);
+      border-radius: 6px 18px 18px 6px;
+      box-shadow: 6px 6px 0 var(--ink);
+      position: relative;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* Sol defter spirali / delik hissi */
+    .spiral-edge {
+      border-left: 10px dashed var(--accent);
+    }
+
+    /* Üst maskeleme bandı efekti */
+    .washi-tape {
+      position: absolute;
+      top: -11px;
+      left: 28px;
+      width: 84px;
+      height: 22px;
+      background: var(--tape);
+      transform: rotate(-2.5deg);
+      border-left: 1px dashed rgba(30, 36, 43, 0.2);
+      border-right: 1px dashed rgba(30, 36, 43, 0.2);
+      pointer-events: none;
+    }
+
+    .ink-btn {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 3px 3px 0 var(--ink);
+      font-weight: 800;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .ink-btn:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .ink-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+    .ink-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .paper-btn {
+      background: #fffdf9;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 2.5px 2.5px 0 var(--ink);
+      font-weight: 700;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+    }
+    .paper-btn:hover:not(:disabled) {
+      background: var(--accent-tint);
+      transform: translate(-1px, -1px);
+      box-shadow: 3.5px 3.5px 0 var(--ink);
+    }
+
+    .picked-ink {
+      background: var(--accent) !important;
+      color: #ffffff !important;
+      box-shadow: 2px 2px 0 var(--ink) !important;
+    }
+
+    .marker-highlight {
+      background: linear-gradient(104deg, transparent 1%, var(--highlight) 3%, var(--highlight) 97%, transparent 99%);
+      padding: 0 6px;
+      border-radius: 4px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: pageFlip 0.28s ease-out; }
+
+    @keyframes pageFlip {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Soru kağıdı üzerinde merkez kutlama animasyonu */
+    @keyframes doodleHop {
+      0% { transform: translateY(10px) scale(0.85) rotate(-5deg); }
+      45% { transform: translateY(-12px) scale(1.1) rotate(5deg); }
+      75% { transform: translateY(2px) scale(0.98) rotate(-2deg); }
+      100% { transform: translateY(-4px) scale(1.04) rotate(2deg); }
+    }
+
+    @keyframes symbolDrift {
+      0% { opacity: 0; transform: translate(-50%, -50%) translateY(12px) scale(0.6) rotate(0deg); }
+      25% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(1.15) rotate(var(--rot)); }
+    }
+
+    .stamp-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: rgba(255, 253, 249, 0.94);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+    }
+
+    .stamp-char {
+      animation: doodleHop 0.72s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+    }
+
+    .drift-glyph {
+      position: absolute;
+      top: 45%;
+      left: 50%;
+      pointer-events: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      animation: symbolDrift 1.35s ease-out forwards;
+    }
+
+    /* 4-4-4 Nefes Çemberi */
+    .breath-dial {
+      width: 152px;
+      height: 152px;
+      border-radius: 9999px;
+      border: 3px solid var(--ink);
+      background: var(--accent-tint);
+      box-shadow: 5px 5px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 4s ease-in-out, background-color 0.4s ease;
+    }
+    .breath-dial.inhale { transform: scale(1.36); background: var(--highlight); }
+    .breath-dial.hold { transform: scale(1.36); background: var(--accent-tint); }
+    .breath-dial.exhale { transform: scale(0.96); background: #fffdf9; }
+
+    .opt-right { background: #dcfce7 !important; border-color: #15803d !important; color: #14532d !important; }
+    .opt-wrong { background: #ffe4e6 !important; border-color: #be123c !important; color: #881337 !important; }
+    .card-done { background: #dcfce7 !important; border-color: #15803d !important; color: #14532d !important; opacity: 0.82; pointer-events: none; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; background-image: none !important; }
+      .notebook-sheet { box-shadow: none !important; border: 1px solid #333 !important; }
+    }
+  </style>
+</head>
+<body class="theme-calm">
+  <!-- Alt Bildirim Notu -->
+  <div id="noteToast" class="hidden fixed bottom-5 right-5 z-50 notebook-sheet px-4 py-3 text-xs sm:text-sm font-extrabold"></div>
+
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-7">
+    <!-- Üst Defter Başlığı -->
+    <header class="no-print flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-[var(--ink)]">
+      <button type="button" onclick="go('hub')" class="flex items-baseline gap-3 text-left cursor-pointer">
+        <span class="font-mono-num text-xs font-bold px-2 py-0.5 border-2 border-[var(--ink)] bg-[var(--highlight)] rounded">2204-B</span>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-none">
+            Prototip 4 <span class="font-hand text-2xl sm:text-3xl font-bold marker-highlight">Matematik Defterim</span>
+          </h1>
+          <p class="text-[11px] sm:text-xs font-semibold text-[var(--ink-soft)] mt-1">
+            2–8. Sınıf Maarif Modeli • Kaygı, Hata Analizi &amp; Konu Atölyesi
+          </p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 bg-[#fffdf9] border-2 border-[var(--ink)] rounded-xl px-3 py-1.5 shadow-[2px_2px_0_var(--ink)]">
+        <label for="themePicker" class="text-xs font-extrabold">Kağıt Tonu:</label>
+        <select id="themePicker" class="text-xs font-bold bg-transparent focus:outline-none cursor-pointer">
+          <option value="auto">Ruh Haline Göre</option>
+          <option value="theme-calm">Sakin Nane</option>
+          <option value="theme-anxious">Gergin İndigo</option>
+          <option value="theme-shy">Çekingen Gül</option>
+          <option value="theme-tired">Yorgun Bal</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Defter Sekmeleri (Ana Merkez açılınca görünür) -->
+    <nav id="defNav" class="hidden no-print flex flex-wrap items-center gap-2 mb-6">
+      <button type="button" data-tab="hub" onclick="go('hub')" class="def-tab paper-btn picked-ink px-3.5 py-2 text-xs cursor-pointer">Defter Kapağı</button>
+      <button type="button" data-tab="anxiety" onclick="openAnxiety()" class="def-tab paper-btn px-3.5 py-2 text-xs cursor-pointer">Kaygı &amp; Test</button>
+      <button type="button" data-tab="practice" onclick="go('practice')" class="def-tab paper-btn px-3.5 py-2 text-xs cursor-pointer">Serbest Sayfa</button>
+      <button type="button" data-tab="games" onclick="go('games')" class="def-tab paper-btn px-3.5 py-2 text-xs cursor-pointer">Oyun Köşesi</button>
+      <button type="button" data-tab="breath" onclick="go('breath')" class="def-tab paper-btn px-3.5 py-2 text-xs cursor-pointer">Nefes Molası</button>
+      <button type="button" data-tab="report" onclick="openReport()" class="def-tab paper-btn px-3.5 py-2 text-xs cursor-pointer">Rapor Sayfası</button>
+      <button type="button" onclick="go('intro')" class="ml-auto text-xs font-extrabold underline underline-offset-4 text-[var(--ink-soft)] hover:text-[var(--ink)] cursor-pointer">
+        Kimlik / Ayarlar
+      </button>
+    </nav>
+
+    <main>
+      <!-- =====================================
+           1. GİRİŞ SAYFASI (SADE KİMLİK KARTI)
+      ====================================== -->
+      <section id="screen-intro" class="screen active">
+        <div class="notebook-sheet spiral-edge p-6 sm:p-9 max-w-3xl mx-auto">
+          <div class="washi-tape"></div>
+          <p class="font-hand text-2xl font-bold text-[var(--accent)]">Sayfa 01 • Tanışma</p>
+          <h2 class="text-2xl sm:text-4xl font-extrabold mt-0.5 mb-2">Defterini Açmadan Önce</h2>
+          <p class="text-sm text-[var(--ink-soft)] font-medium mb-6">
+            Adını yaz, sınıfını seç ve sana eşlik edecek çizim dostunla ruh halini belirle.
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+              <div>
+                <label for="inName" class="block text-xs font-extrabold uppercase tracking-wider mb-1.5">Adın veya Takma Adın</label>
+                <input id="inName" type="text" maxlength="24" placeholder="Örn: Defne"
+                  class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[var(--ink)] bg-[#fffdf9] font-bold text-sm focus:outline-none" />
+              </div>
+
+              <div>
+                <label for="inGrade" class="block text-xs font-extrabold uppercase tracking-wider mb-1.5">Sınıf Düzeyi</label>
+                <select id="inGrade" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[var(--ink)] bg-[#fffdf9] font-bold text-sm cursor-pointer">
+                  <option value="2">2. Sınıf</option>
+                  <option value="3">3. Sınıf</option>
+                  <option value="4">4. Sınıf</option>
+                  <option value="5" selected>5. Sınıf</option>
+                  <option value="6">6. Sınıf</option>
+                  <option value="7">7. Sınıf</option>
+                  <option value="8">8. Sınıf</option>
+                </select>
+              </div>
+
+              <div>
+                <span class="block text-xs font-extrabold uppercase tracking-wider mb-1.5">Bugünkü Modun</span>
+                <div id="moodChoices" class="grid grid-cols-2 gap-2"></div>
+              </div>
+            </div>
+
+            <div class="border-2 border-dashed border-[var(--ink)] rounded-2xl p-4 bg-[var(--paper)] flex flex-col justify-between">
+              <div>
+                <span class="block text-xs font-extrabold uppercase tracking-wider mb-2">Defter Dostunu Seç</span>
+                <div id="charChoices" class="grid grid-cols-3 gap-2"></div>
+              </div>
+              <p id="charBioLine" class="font-hand text-xl font-bold mt-3 pt-2 border-t border-[var(--paper-line)] leading-snug"></p>
+            </div>
+          </div>
+
+          <div class="mt-7 pt-4 border-t-2 border-[var(--ink)] flex justify-end">
+            <button type="button" onclick="saveIntroAndGoHub()" class="ink-btn px-7 py-3 text-sm sm:text-base cursor-pointer">
+              Defter Merkezine Geç →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           2. AYRI ANA EKRAN: DEFTER MERKEZİ
+      ====================================== -->
+      <section id="screen-hub" class="screen space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Sohbet Eden Karakter Notu -->
+          <div class="lg:col-span-8 notebook-sheet spiral-edge p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-4">
+            <div class="washi-tape"></div>
+            <div id="hubBuddyArt" class="w-24 h-24 shrink-0"></div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span id="hubMetaTag" class="font-mono-num text-xs font-bold px-2.5 py-0.5 rounded border border-[var(--ink)] bg-[var(--accent-tint)]"></span>
+              </div>
+              <p id="hubBuddySpeech" class="font-hand text-2xl sm:text-[26px] font-bold leading-snug"></p>
+            </div>
+          </div>
+
+          <!-- Son Rapor Durumu -->
+          <div class="lg:col-span-4 notebook-sheet p-5 flex flex-col justify-between">
+            <div>
+              <span class="font-mono-num text-[11px] font-bold uppercase text-[var(--ink-soft)]">Son Değerlendirme</span>
+              <p id="hubReportBox" class="text-sm font-bold mt-1.5 leading-relaxed"></p>
+            </div>
+            <button type="button" onclick="openReport()" class="paper-btn mt-4 py-2 px-3.5 text-xs w-full cursor-pointer">
+              Rapor Sayfasını Aç
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Çalışma Alanı (Klasik kutu yerine defter notları) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button type="button" onclick="openAnxiety()" class="notebook-sheet p-4 text-left hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between">
+            <div>
+              <span class="font-mono-num text-xs font-bold text-[var(--accent)]">01 / ANALİZ</span>
+              <h3 class="text-lg font-extrabold mt-1">Kaygı + Maarif Testi</h3>
+              <p class="text-xs text-[var(--ink-soft)] font-medium mt-1">6 kaygı boyutu ve sınıf testine göre video &amp; oyun önerisi çıkar.</p>
+            </div>
+            <span class="font-hand text-xl font-bold mt-3 underline">Başlayalım →</span>
+          </button>
+
+          <button type="button" onclick="go('practice')" class="notebook-sheet p-4 text-left hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between">
+            <div>
+              <span class="font-mono-num text-xs font-bold text-[var(--accent)]">02 / KARALAMA</span>
+              <h3 class="text-lg font-extrabold mt-1">Serbest Soru Sayfası</h3>
+              <p class="text-xs text-[var(--ink-soft)] font-medium mt-1">Sınıf ve tema seç, süre baskısı olmadan ipuçlu sorular çöz.</p>
+            </div>
+            <span class="font-hand text-xl font-bold mt-3 underline">Sayfayı Aç →</span>
+          </button>
+
+          <button type="button" onclick="go('games')" class="notebook-sheet p-4 text-left hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between">
+            <div>
+              <span class="font-mono-num text-xs font-bold text-[var(--accent)]">03 / OYUN</span>
+              <h3 class="text-lg font-extrabold mt-1">Balon &amp; Kart Oyunu</h3>
+              <p class="text-xs text-[var(--ink-soft)] font-medium mt-1">Sayı balonları patlat ve kartları eşleştirerek yıldız topla.</p>
+            </div>
+            <span class="font-hand text-xl font-bold mt-3 underline">Oyna →</span>
+          </button>
+
+          <button type="button" onclick="go('breath')" class="notebook-sheet p-4 text-left hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between">
+            <div>
+              <span class="font-mono-num text-xs font-bold text-[var(--accent)]">04 / MOLA</span>
+              <h3 class="text-lg font-extrabold mt-1">4-4-4 Nefes Egzersizi</h3>
+              <p class="text-xs text-[var(--ink-soft)] font-medium mt-1">Halka büyürken nefes al, tut ve yavaşça vererek sakinleş.</p>
+            </div>
+            <span class="font-hand text-xl font-bold mt-3 underline">Mola Ver →</span>
+          </button>
+        </div>
+
+        <!-- Kenar Notu -->
+        <div class="notebook-sheet p-4 flex flex-wrap items-center justify-between gap-3 bg-[var(--accent-tint)]/60">
+          <p class="text-xs sm:text-sm font-bold">
+            <span class="font-mono-num mr-1.5">[NOT]</span>
+            <span id="hubTipLine"></span>
+          </p>
+          <button type="button" onclick="nextTip()" class="paper-btn px-3 py-1.5 text-xs cursor-pointer">Başka Not</button>
+        </div>
+      </section>
+
+      <!-- =====================================
+           3. DAHİLİ NEFES EGZERSİZİ (4-4-4)
+      ====================================== -->
+      <section id="screen-breath" class="screen notebook-sheet spiral-edge p-6 sm:p-8 space-y-6">
+        <div class="washi-tape"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[var(--paper-line)] pb-3">
+          <div>
+            <p class="font-hand text-2xl font-bold text-[var(--accent)]">Sakinleştirici Mola</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold">4-4-4 Nefes Egzersizi</h2>
+          </div>
+          <span class="font-mono-num text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-[var(--ink)] bg-[var(--highlight)]">
+            Döngü: <span id="bCycles">0</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3.5">
+          <div id="breathBuddyArt" class="w-16 h-16 shrink-0"></div>
+          <p id="breathBuddyLine" class="font-hand text-2xl font-bold leading-snug"></p>
+        </div>
+
+        <div class="py-6 flex flex-col items-center justify-center gap-5 border-2 border-dashed border-[var(--ink)] rounded-2xl bg-[var(--paper)]">
+          <div id="breathDial" class="breath-dial">
+            <span id="bPhase" class="font-extrabold text-base">Hazır</span>
+            <span id="bSec" class="font-mono-num text-3xl font-bold mt-0.5">4</span>
+          </div>
+          <p id="bGuide" class="text-sm font-bold text-center px-4">Başlat'a bas; 4 saniye nefes al, 4 saniye tut, 4 saniye yavaşça ver.</p>
+
+          <div class="flex flex-wrap justify-center gap-2.5">
+            <button type="button" onclick="bStart()" class="ink-btn px-5 py-2.5 text-xs sm:text-sm cursor-pointer">Başlat</button>
+            <button type="button" onclick="bPause()" class="paper-btn px-4 py-2.5 text-xs sm:text-sm cursor-pointer">Duraklat</button>
+            <button type="button" onclick="bReset()" class="paper-btn px-4 py-2.5 text-xs sm:text-sm cursor-pointer">Sıfırla</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           4. SERBEST SORU ÇÖZÜMÜ
+      ====================================== -->
+      <section id="screen-practice" class="screen notebook-sheet spiral-edge p-6 sm:p-8 space-y-5">
+        <div class="washi-tape"></div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="pracBuddyArt" class="w-14 h-14 shrink-0"></div>
+            <p id="pracBuddyLine" class="font-hand text-2xl font-bold"></p>
+          </div>
+          <span id="pracCounter" class="font-mono-num text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-[var(--ink)] bg-[var(--accent-tint)]">
+            Çözülen: 0 • Doğru: 0
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl border-2 border-[var(--ink)] bg-[var(--paper)]">
+          <div>
+            <label for="fGrade" class="block text-[11px] font-extrabold uppercase mb-1">Sınıf</label>
+            <select id="fGrade" onchange="loadPracQ()" class="w-full px-2.5 py-2 rounded-lg border-2 border-[var(--ink)] bg-[#fffdf9] text-xs font-bold cursor-pointer">
+              <option value="all">2–8. Sınıf Tümü</option>
+              <option value="2">2. Sınıf</option>
+              <option value="3">3. Sınıf</option>
+              <option value="4">4. Sınıf</option>
+              <option value="5">5. Sınıf</option>
+              <option value="6">6. Sınıf</option>
+              <option value="7">7. Sınıf</option>
+              <option value="8">8. Sınıf</option>
+            </select>
+          </div>
+          <div>
+            <label for="fTheme" class="block text-[11px] font-extrabold uppercase mb-1">Tema</label>
+            <select id="fTheme" onchange="loadPracQ()" class="w-full px-2.5 py-2 rounded-lg border-2 border-[var(--ink)] bg-[#fffdf9] text-xs font-bold cursor-pointer">
+              <option value="all">Tüm Temalar</option>
+              <option value="Sayılar ve Nicelikler">Sayılar ve Nicelikler</option>
+              <option value="Cebirsel">Cebirsel Düşünme &amp; İşlemler</option>
+              <option value="Geometri">Geometrik Şekiller &amp; Nicelikler</option>
+              <option value="Veri">Veri ve Olasılık</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button type="button" onclick="loadPracQ()" class="ink-btn w-full py-2 px-3 text-xs cursor-pointer">Yeni Soru</button>
+          </div>
+        </div>
+
+        <div id="pracBox" class="relative overflow-hidden p-5 sm:p-6 rounded-2xl border-2 border-[var(--ink)] bg-[#fffdf9] min-h-[240px]"></div>
+        <div id="pracHint" class="hidden p-3.5 rounded-xl border-2 border-[var(--ink)] bg-[var(--highlight)] text-xs sm:text-sm font-bold"></div>
+
+        <!-- Nasıl Düşündüm? Not Satırı (Serbest Sayfa) -->
+        <div class="p-3.5 rounded-2xl border-2 border-[var(--ink)] bg-[#fffdf9] space-y-1.5">
+          <label for="pracNote" class="block font-mono-num text-[11px] font-bold uppercase text-[var(--ink-soft)]">
+            Nasıl Düşündüm? (Kısa Açıklama Notu)
+          </label>
+          <input id="pracNote" type="text" maxlength="180" placeholder="Örn: Virgülleri hizalayıp önce toplamı buldum..."
+            class="w-full px-3 py-2 rounded-lg border-2 border-[var(--paper-line)] bg-[var(--paper)] text-xs sm:text-sm font-semibold focus:outline-none focus:border-[var(--ink)]" />
+        </div>
+
+        <!-- İşlem / Karalama Alanı (Serbest Sayfa) -->
+        <div class="p-3.5 rounded-2xl border-2 border-dashed border-[var(--ink)] bg-[var(--paper)] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono-num text-[11px] font-bold uppercase text-[var(--ink-soft)]">İşlem / Karalama Defteri</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setPadColor('pracCanvas','#232a33')" class="w-5 h-5 rounded-full border-2 border-[var(--ink)] bg-[#232a33] cursor-pointer" title="Kalem"></button>
+              <button type="button" onclick="setPadColor('pracCanvas','#1d6b63')" class="w-5 h-5 rounded-full border-2 border-[var(--ink)] bg-[#1d6b63] cursor-pointer" title="Yeşil"></button>
+              <button type="button" onclick="setPadColor('pracCanvas','#c94a5c')" class="w-5 h-5 rounded-full border-2 border-[var(--ink)] bg-[#c94a5c] cursor-pointer" title="Kırmızı"></button>
+              <button type="button" onclick="clearPad('pracCanvas')" class="paper-btn px-2.5 py-1 text-[11px] cursor-pointer">Temizle</button>
+            </div>
+          </div>
+          <canvas id="pracCanvas" class="w-full h-36 sm:h-44 rounded-xl border-2 border-[var(--ink)] bg-[#fffdf9] cursor-crosshair touch-none"></canvas>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <button type="button" onclick="revealPracHint()" class="paper-btn px-4 py-2.5 text-xs sm:text-sm cursor-pointer">İpucu Ver</button>
+          <button type="button" onclick="loadPracQ()" class="ink-btn px-5 py-2.5 text-xs sm:text-sm cursor-pointer">Sonraki Soru →</button>
+        </div>
+      </section>
+
+      <!-- =====================================
+           5. OYUN KÖŞESİ (BALON & EŞLEŞTİRME)
+      ====================================== -->
+      <section id="screen-games" class="screen notebook-sheet spiral-edge p-6 sm:p-8 space-y-5">
+        <div class="washi-tape"></div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="gameBuddyArt" class="w-14 h-14 shrink-0"></div>
+            <p id="gameBuddyLine" class="font-hand text-2xl font-bold"></p>
+          </div>
+          <span class="font-mono-num text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-[var(--ink)] bg-[var(--highlight)]">
+            Yıldız: <span id="starCount">0</span>
+          </span>
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" id="gTabBalloon" onclick="pickGame('balloon')" class="paper-btn picked-ink px-4 py-2 text-xs cursor-pointer">Sayı Balonları</button>
+          <button type="button" id="gTabMatch" onclick="pickGame('match')" class="paper-btn px-4 py-2 text-xs cursor-pointer">Eşleştirme Kartları</button>
+        </div>
+
+        <div id="paneBalloon" class="p-5 sm:p-6 rounded-2xl border-2 border-[var(--ink)] bg-[var(--paper)] text-center space-y-4">
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <span class="text-xs font-extrabold">Doğru Balonu Patlat</span>
+            <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
+              <input type="checkbox" id="calmBalloonCheck" checked class="cursor-pointer" />
+              Stressiz Mod
+            </label>
+          </div>
+          <div id="balloonQ" class="font-mono-num text-2xl sm:text-3xl font-bold"></div>
+          <div id="balloonField" class="flex flex-wrap justify-center gap-4 py-3 min-h-[130px]"></div>
+          <p id="balloonMsg" class="text-xs sm:text-sm font-extrabold min-h-[20px]"></p>
+          <button type="button" onclick="newBalloonRound()" class="ink-btn px-5 py-2 text-xs cursor-pointer">Yeni Tur</button>
+        </div>
+
+        <div id="paneMatch" class="hidden p-5 sm:p-6 rounded-2xl border-2 border-[var(--ink)] bg-[var(--paper)] space-y-4">
+          <div class="flex justify-between items-center text-xs font-extrabold">
+            <span>İfadeyi Karşılığıyla Eşleştir</span>
+            <span id="matchScore" class="font-mono-num">0 / 4</span>
+          </div>
+          <div id="matchBoard" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <div class="text-center">
+            <button type="button" onclick="buildMatchBoard()" class="ink-btn px-5 py-2 text-xs cursor-pointer">Kartları Karıştır</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           6. KAYGI ANKETİ & MAARİF TESTİ
+      ====================================== -->
+      <section id="screen-anxiety" class="screen notebook-sheet spiral-edge p-6 sm:p-8 space-y-5">
+        <div class="washi-tape"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div id="anxBuddyArt" class="w-14 h-14 shrink-0"></div>
+            <p id="anxBuddyLine" class="font-hand text-2xl font-bold"></p>
+          </div>
+          <span class="font-mono-num text-xs font-bold px-2.5 py-1 rounded border border-[var(--ink)] bg-[var(--accent-tint)]">1 / 2 • KAYGI</span>
+        </div>
+
+        <h2 id="anxHeading" class="text-2xl font-extrabold">Matematik Kaygı Kontrolü</h2>
+        <div id="anxList" class="space-y-3"></div>
+
+        <div class="flex justify-between pt-2">
+          <button type="button" onclick="go('hub')" class="paper-btn px-4 py-2.5 text-xs sm:text-sm cursor-pointer">← Defter Merkezi</button>
+          <button type="button" onclick="startLevelTest()" class="ink-btn px-6 py-2.5 text-xs sm:text-sm cursor-pointer">Maarif Testine Geç →</button>
+        </div>
+      </section>
+
+      <section id="screen-test" class="screen notebook-sheet spiral-edge p-6 sm:p-8 space-y-5">
+        <div class="washi-tape"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div id="testBuddyArt" class="w-14 h-14 shrink-0"></div>
+            <p id="testBuddyLine" class="font-hand text-2xl font-bold"></p>
+          </div>
+          <span id="testCounterBadge" class="font-mono-num text-xs font-bold px-2.5 py-1 rounded border border-[var(--ink)] bg-[var(--accent-tint)]">2 / 2</span>
+        </div>
+
+        <div class="w-full h-3 rounded-full border-2 border-[var(--ink)] bg-[#fffdf9] overflow-hidden">
+          <div id="testBar" class="h-full transition-all duration-300" style="width:0%; background: var(--accent);"></div>
+        </div>
+
+        <div id="testBox" class="relative overflow-hidden p-5 sm:p-6 rounded-2xl border-2 border-[var(--ink)] bg-[#fffdf9] min-h-[240px]"></div>
+        <div id="testHint" class="hidden p-3.5 rounded-xl border-2 border-[var(--ink)] bg-[var(--highlight)] text-xs sm:text-sm font-bold"></div>
+
+        <!-- Nasıl Düşündüm? Not Satırı (Maarif Testi) -->
+        <div class="p-3.5 rounded-2xl border-2 border-[var(--ink)] bg-[#fffdf9] space-y-1.5">
+          <label for="testNote" class="block font-mono-num text-[11px] font-bold uppercase text-[var(--ink-soft)]">
+            Nasıl Düşündüm? (İşlem / Gerekçe Notun)
+          </label>
+          <input id="testNote" type="text" maxlength="180" placeholder="Bu soruda hangi adımı izledin? Kısaca yazabilirsin..."
+            class="w-full px-3 py-2 rounded-lg border-2 border-[var(--paper-line)] bg-[var(--paper)] text-xs sm:text-sm font-semibold focus:outline-none focus:border-[var(--ink)]" />
+        </div>
+
+        <!-- İşlem / Karalama Alanı (Maarif Testi) -->
+        <div class="p-3.5 rounded-2xl border-2 border-dashed border-[var(--ink)] bg-[var(--paper)] space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono-num text-[11px] font-bold uppercase text-[var(--ink-soft)]">İşlem / Karalama Defteri</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="setPadColor('testCanvas','#232a33')" class="w-5 h-5 rounded-full border-2 border-[var(--ink)] bg-[#232a33] cursor-pointer" title="Kalem"></button>
+              <button type="button" onclick="setPadColor('testCanvas','#1d6b63')" class="w-5 h-5 rounded-full border-2 border-[var(--ink)] bg-[#1d6b63] cursor-pointer" title="Yeşil"></button>
+              <button type="button" onclick="setPadColor('testCanvas','#c94a5c')" class="w-5 h-5 rounded-full border-2 border-[var(--ink)] bg-[#c94a5c] cursor-pointer" title="Kırmızı"></button>
+              <button type="button" onclick="clearPad('testCanvas')" class="paper-btn px-2.5 py-1 text-[11px] cursor-pointer">Temizle</button>
+            </div>
+          </div>
+          <canvas id="testCanvas" class="w-full h-36 sm:h-44 rounded-xl border-2 border-[var(--ink)] bg-[#fffdf9] cursor-crosshair touch-none"></canvas>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <button type="button" onclick="document.getElementById('testHint').classList.remove('hidden')" class="paper-btn px-4 py-2.5 text-xs sm:text-sm cursor-pointer">İpucu Ver</button>
+          <button id="btnTestNext" disabled onclick="stepTest()" class="ink-btn px-6 py-2.5 text-xs sm:text-sm cursor-pointer">Sonraki Soru →</button>
+        </div>
+      </section>
+
+      <!-- =====================================
+           7. RAPOR SAYFASI
+      ====================================== -->
+      <section id="screen-report" class="screen notebook-sheet spiral-edge p-6 sm:p-8 space-y-6">
+        <div class="washi-tape"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--ink)] pb-3">
+          <div>
+            <span class="font-mono-num text-xs font-bold text-[var(--accent)]">TÜBİTAK 2204-B RAPORU</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold"><span id="repStudent"></span> İçin Değerlendirme</h2>
+          </div>
+          <span id="repDate" class="font-mono-num text-xs font-bold"></span>
+        </div>
+
+        <div class="flex items-center gap-4 p-3.5 rounded-xl border-2 border-[var(--ink)] bg-[var(--accent-tint)]/60">
+          <div id="repBuddyArt" class="w-16 h-16 shrink-0"></div>
+          <p id="repBuddyLine" class="font-hand text-2xl font-bold leading-snug"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="p-4 rounded-xl border-2 border-[var(--ink)] bg-[#fffdf9]">
+            <span class="font-mono-num text-[11px] font-bold text-[var(--ink-soft)]">TEST BAŞARISI</span>
+            <div id="repScore" class="font-mono-num text-3xl font-bold mt-1">0%</div>
+            <p id="repScoreSub" class="text-xs font-semibold text-[var(--ink-soft)] mt-0.5"></p>
+          </div>
+          <div class="p-4 rounded-xl border-2 border-[var(--ink)] bg-[#fffdf9]">
+            <span class="font-mono-num text-[11px] font-bold text-[var(--ink-soft)]">KAYGI DÜZEYİ</span>
+            <div id="repAnx" class="text-xl font-extrabold mt-1">-</div>
+            <p id="repAnxSub" class="text-xs font-semibold text-[var(--ink-soft)] mt-0.5"></p>
+          </div>
+          <div class="p-4 rounded-xl border-2 border-[var(--ink)] bg-[#fffdf9]">
+            <span class="font-mono-num text-[11px] font-bold text-[var(--ink-soft)]">ÖNCELİKLİ KONU</span>
+            <div id="repTopic" class="text-lg font-extrabold mt-1 leading-snug">-</div>
+            <p id="repTopicSub" class="text-xs font-semibold text-[var(--ink-soft)] mt-0.5"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl border-2 border-[var(--ink)] bg-[#fffdf9] space-y-2.5">
+            <h3 class="text-base font-extrabold">Konu &amp; Tema Durumu</h3>
+            <div id="repTopicRows" class="space-y-2.5"></div>
+          </div>
+          <div class="p-4 rounded-xl border-2 border-[var(--ink)] bg-[#fffdf9] space-y-2.5">
+            <h3 class="text-base font-extrabold">6 Kaygı Boyutu</h3>
+            <div id="repAnxRows" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- Güçlendirilmiş Hata Analizi Bölümü -->
+        <div class="p-4 sm:p-5 rounded-xl border-2 border-[var(--ink)] bg-[#fffdf9] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold">Detaylı Hata Analizi</h3>
+            <span id="repErrorCount" class="font-mono-num text-[11px] font-bold px-2.5 py-0.5 rounded border border-[var(--ink)] bg-[var(--highlight)]">0 Hata</span>
+          </div>
+          <div id="repErrorList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-lg font-extrabold">Raporuna Göre Seçilen Video, Oyun ve Mola Önerileri</h3>
+          <div id="repRecs" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <div class="no-print flex flex-wrap justify-between gap-3 pt-3 border-t-2 border-dashed border-[var(--paper-line)]">
+          <button type="button" onclick="go('hub')" class="paper-btn px-4 py-2.5 text-xs sm:text-sm cursor-pointer">← Defter Merkezi</button>
+          <button type="button" onclick="window.print()" class="ink-btn px-5 py-2.5 text-xs sm:text-sm cursor-pointer">Yazdır / PDF Kaydet</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* ==========================================
+       EL ÇİZİMİ KARAKTERLER & VERİLER
+    ========================================== */
+    const BUDDIES = [
+      {
+        id: "tavsan",
+        name: "Kırpık Tavşan",
+        bio: "Uzun kulaklı, sakin ve adım adım anlatan defter dostun.",
+        hubLine: "Selam! Defter sayfasını açtık. İstersen önce bir nefes alalım, istersen sorulardan başlayalım.",
+        anxLine: "Burada not yok, acele yok. İçinden geçen cevabı rahatça seç.",
+        testLine: "Adım adım ilerleyelim. Takılırsan 'İpucu Ver' düğmesine dokunman yeterli.",
+        pracLine: "Karalama defteri gibi düşün; denemekten çekinme.",
+        gameLine: "Balonları patlatırken veya kartları eşleştirirken eğlenmeye bak!",
+        bReady: "Başlat'a bas; 4 saniye nefes al, 4 tut, 4 yavaşça ver.",
+        bInhale: "Burnundan yavaşça nefes al... Çember büyüyor.",
+        bHold: "4 saniye yumuşakça tut ve omuzlarını bırak.",
+        bExhale: "Ağzından ya da burnundan yavaşça ver...",
+        hintTag: "Tavşan Notu: ",
+        repLow: "Sakin ve dengeli ilerlemişsin. Aynı rahatlıkla devam edebilirsin.",
+        repHigh: "Zorlandığın yerleri bulduk; sana uygun kısa video ve sakin oyunları aşağıya not aldım."
+      },
+      {
+        id: "kedi",
+        name: "Çizgili Kedi",
+        bio: "Meraklı, esprili ve bulmaca çözer gibi düşünen kedi dostun.",
+        hubLine: "Miyav! Bugün hangi matematik bulmacasının izini sürüyoruz?",
+        anxLine: "Bu sorular sadece seni tanımam için. Dürüstçe seç, şifre çözülsün.",
+        testLine: "Her soru küçük bir ipucu saklıyor. Gözün açık olsun!",
+        pracLine: "Sınıf veya tema seç, kendi hızında pratik yap.",
+        gameLine: "Doğru eşleşmeleri yakalayalım, yıldızları toplayalım!",
+        bReady: "Kedi esnemesi gibi derin bir nefesle başlayalım mı?",
+        bInhale: "Yavaşça nefes al... Sakin bir ritim yakala.",
+        bHold: "4 saniye sessizce tut...",
+        bExhale: "Yavaşça nefesini bırak...",
+        hintTag: "Kedi Tüyosu: ",
+        repLow: "Harika gözlem yapmışsın! Yeni sorular ve oyunlarla devam edebilirsin.",
+        repHigh: "Bazı yerlerde takılmış olabilirsin; doğru video ve oyunla hemen toparlarız."
+      },
+      {
+        id: "unicorn",
+        name: "Yıldız Tay",
+        bio: "Neşeli, cesaret veren ve hatayı öğrenme adımı gören tay dostun.",
+        hubLine: "Hoş geldin! Hata yapmak deftere yeni çizgi eklemek gibidir, çekinme.",
+        anxLine: "Nasıl hissediyorsan onu seç; senin için en uygun yolu bulalım.",
+        testLine: "Kendine güven! Her soruda yeni bir şey keşfedeceksin.",
+        pracLine: "İstediğin konuyu seçip rahatça çözmeye başla.",
+        gameLine: "Hadi biraz oyun oynayıp zihnimizi canlandıralım!",
+        bReady: "Sakin bir nefes döngüsüyle zihnimizi ferahlatalım.",
+        bInhale: "Derin ve sakin bir nefes al...",
+        bHold: "4 saniye tut ve rahatla...",
+        bExhale: "Yavaşça nefesini ver...",
+        hintTag: "Tay'ın İpucu: ",
+        repLow: "Güzel bir tempo yakalamışsın! Başarıların gayet net görünüyor.",
+        repHigh: "Buraya gelmen bile harika. Seçtiğim kaynaklarla adım adım ilerleyeceğiz."
+      }
+    ];
+
+    function buddySvg(id) {
+      if (id === "kedi") {
+        return `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <polygon points="22,42 30,14 48,32" fill="#ffd6a5" stroke="#1e242b" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon points="78,42 70,14 52,32" fill="#ffd6a5" stroke="#1e242b" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="50" cy="58" r="30" fill="#ffd6a5" stroke="#1e242b" stroke-width="3.5"/>
+          <circle cx="39" cy="55" r="4" fill="#1e242b"/><circle cx="61" cy="55" r="4" fill="#1e242b"/>
+          <path d="M16 58h10M16 64h10M74 58h10M74 64h10" stroke="#1e242b" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M44 65 Q50 70 56 65" fill="none" stroke="#1e242b" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (id === "unicorn") {
+        return `<svg viewBox="0 0 100 100" class="w-full h-full">
+          <polygon points="50,8 43,32 57,32" fill="#f4d35e" stroke="#1e242b" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M30 36 Q34 22 45 30" fill="#c5a3f5" stroke="#1e242b" stroke-width="3"/>
+          <path d="M70 36 Q66 22 55 30" fill="#ff9ebb" stroke="#1e242b" stroke-width="3"/>
+          <circle cx="50" cy="60" r="29" fill="#fffdf9" stroke="#1e242b" stroke-width="3.5"/>
+          <circle cx="39" cy="57" r="4" fill="#1e242b"/><circle cx="61" cy="57" r="4" fill="#1e242b"/>
+          <path d="M44 67 Q50 73 56 67" fill="none" stroke="#1e242b" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <ellipse cx="36" cy="25" rx="9" ry="21" fill="#fffdf9" stroke="#1e242b" stroke-width="3.5"/>
+        <ellipse cx="36" cy="25" rx="4" ry="13" fill="#ffc2d4"/>
+        <ellipse cx="64" cy="25" rx="9" ry="21" fill="#fffdf9" stroke="#1e242b" stroke-width="3.5"/>
+        <ellipse cx="64" cy="25" rx="4" ry="13" fill="#ffc2d4"/>
+        <circle cx="50" cy="60" r="29" fill="#fffdf9" stroke="#1e242b" stroke-width="3.5"/>
+        <circle cx="39" cy="57" r="4" fill="#1e242b"/><circle cx="61" cy="57" r="4" fill="#1e242b"/>
+        <path d="M44 67 Q50 73 56 67" fill="none" stroke="#1e242b" stroke-width="2.8" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    const MOOD_LIST = [
+      { id: "calm", label: "Sakin", cls: "theme-calm" },
+      { id: "anxious", label: "Gergin", cls: "theme-anxious" },
+      { id: "shy", label: "Çekingen", cls: "theme-shy" },
+      { id: "tired", label: "Yorgun", cls: "theme-tired" }
+    ];
+
+    const NOTES = [
+      "Uzun problemlerde ilk cümleyi çizmek zihnini toparlar.",
+      "Heyecanlandığında 4 saniye nefes alıp 4 saniye vermek ritmini dengeler.",
+      "Soruda takılırsan önce ne sorulduğunu kendi cümlenle söyle.",
+      "Hata yapmak yanlış gitmek değil; hangi adımda durduğunu görmektir."
+    ];
+
+    const ANX_SCALES = {
+      primary: [
+        { label: "Hiç", val: 1 },
+        { label: "Bazen", val: 2 },
+        { label: "Çoğu Zaman", val: 3 }
+      ],
+      middle: [
+        { label: "Hiç Katılmıyorum", val: 1 },
+        { label: "Katılmıyorum", val: 2 },
+        { label: "Kararsızım", val: 3 },
+        { label: "Katılıyorum", val: 4 },
+        { label: "Tamamen Katılıyorum", val: 5 }
+      ]
+    };
+
+    const ANX_BANK = {
+      primary: [
+        { id: "q1", dim: "Genel Kaygı", text: "Matematik dersi başlayınca kendimi gergin hissederim." },
+        { id: "q2", dim: "Sınav / Değerlendirme", text: "Matematik değerlendirmesinde heyecanlanıp bildiğimi unuturum." },
+        { id: "q3", dim: "Süre Baskısı", text: "Soruyu çabuk çözmem gerektiğinde telaşlanırım." },
+        { id: "q4", dim: "Tahta / Sosyal", text: "Tahtada veya arkadaşlarımın önünde işlem yaparken gerilirim." },
+        { id: "q5", dim: "Öz-Yeterlik", text: "Yeni bir matematik konusu görünce 'bunu yapamam' diye düşünürüm." },
+        { id: "q6", dim: "Kaçınma", text: "Matematik çalışması görünce ertelemek veya uzaklaşmak isterim." }
+      ],
+      middle: [
+        { id: "q1", dim: "Genel Kaygı", text: "Matematik dersi yaklaşırken içimde huzursuzluk hissederim." },
+        { id: "q2", dim: "Sınav / Değerlendirme", text: "Matematik sınavında soruları görünce bildiğim konuları karıştırırım." },
+        { id: "q3", dim: "Süre Baskısı", text: "Süreli matematik sorularında panik yaparım." },
+        { id: "q4", dim: "Tahta / Sosyal", text: "Sınıfta başkalarının önünde soru çözmek beni gerer." },
+        { id: "q5", dim: "Öz-Yeterlik", text: "Uzun problemleri görünce çözemeyeceğimi düşünerek vazgeçerim." },
+        { id: "q6", dim: "Kaçınma", text: "Çalışmaya başlarken matematikten kaçınmayı veya en sona bırakmayı seçerim." }
+      ]
+    };
+
+    // 2–8. Sınıf Maarif Modeli Soru Bankası (Her sınıf 4 soru = 28 soru)
+    const QUESTIONS = [
+      { id: "S2-1", sinif: 2, tema: "Sayılar ve Nicelikler", alt: "Basamak Değeri", soru: "47 sayısında 4 rakamının basamak değeri kaçtır?", sec: ["4", "40", "7", "70"], dogru: "40", ipucu: "4 rakamı onlar basamağındadır; 4 onluk 40 eder.", etiket: "dort_islem" },
+      { id: "S2-2", sinif: 2, tema: "İşlemlerden Cebirsel Düşünmeye", alt: "Toplama", soru: "Bir kutuda 25 kalem vardı, 13 kalem daha eklendi. Toplam kaç kalem oldu?", sec: ["35", "38", "42", "28"], dogru: "38", ipucu: "Önce 20 + 10 = 30, sonra 5 + 3 = 8 topla.", etiket: "dort_islem" },
+      { id: "S2-3", sinif: 2, tema: "Geometrik Şekiller", alt: "Şekiller", soru: "Dört kenarının uzunluğu birbirine eşit ve 4 köşesi olan şekil hangisidir?", sec: ["Üçgen", "Daire", "Kare", "Silindir"], dogru: "Kare", ipucu: "Tüm kenarları aynı uzunlukta olan şekli düşün.", etiket: "geometri" },
+      { id: "S2-4", sinif: 2, tema: "İşlemlerden Cebirsel Düşünmeye", alt: "Çıkarma", soru: "54 sayfalık kitabın 19 sayfası okundu. Okunacak kaç sayfa kaldı?", sec: ["35", "45", "33", "73"], dogru: "35", ipucu: "54'ten önce 10 çıkar (44), sonra 9 daha çıkar.", etiket: "dort_islem" },
+
+      { id: "S3-1", sinif: 3, tema: "Sayılar ve Nicelikler", alt: "Kesirler", soru: "Bir bütün 4 eş parçaya bölünüp 1 parçası yenirse yenilen kısım hangi kesirdir?", sec: ["1/4", "4/1", "1/3", "3/4"], dogru: "1/4", ipucu: "Paydaya toplam parça (4), paya yenilen parça (1) yaz.", etiket: "kesirler" },
+      { id: "S3-2", sinif: 3, tema: "İşlemlerden Cebirsel Düşünmeye", alt: "Çarpma", soru: "Her sepette 6 portakal varsa 7 sepette toplam kaç portakal vardır?", sec: ["36", "42", "48", "49"], dogru: "42", ipucu: "6'şar 6'şar 7 kez say veya 6 × 7 işlemini yap.", etiket: "dort_islem" },
+      { id: "S3-3", sinif: 3, tema: "Geometrik Nicelikler", alt: "Çevre", soru: "Bir kenarı 5 cm olan karenin çevresi kaç cm'dir?", sec: ["15", "20", "25", "10"], dogru: "20", ipucu: "Karenin 4 eşit kenarını topla: 5 + 5 + 5 + 5.", etiket: "geometri" },
+      { id: "S3-4", sinif: 3, tema: "Sayılar ve Nicelikler", alt: "Karşılaştırma", soru: "Aşağıdaki sayılardan hangisi 648 sayısından büyüktür?", sec: ["639", "599", "652", "608"], dogru: "652", ipucu: "Yüzler basamağı 6 iken onlar basamağı 4'ten büyük olanı seç.", etiket: "dort_islem" },
+
+      { id: "S4-1", sinif: 4, tema: "Sayılar ve Nicelikler", alt: "Kesir Toplama", soru: "3/8 + 2/8 işleminin sonucu nedir?", sec: ["5/16", "5/8", "1/8", "6/8"], dogru: "5/8", ipucu: "Paydalar eşit olduğunda payları topla (3 + 2), payda aynı kalır.", etiket: "kesirler" },
+      { id: "S4-2", sinif: 4, tema: "İşlemlerden Cebirsel Düşünmeye", alt: "Bölme", soru: "96 cevizi 4 arkadaş eşit paylaşırsa kişi başı kaç ceviz düşer?", sec: ["22", "24", "26", "28"], dogru: "24", ipucu: "80 ÷ 4 = 20 ve 16 ÷ 4 = 4; sonuçları topla.", etiket: "dort_islem" },
+      { id: "S4-3", sinif: 4, tema: "Geometrik Şekiller", alt: "Açılar", soru: "Ölçüsü 90 derece olan açıya ne denir?", sec: ["Dar açı", "Geniş açı", "Dik açı", "Doğru açı"], dogru: "Dik açı", ipucu: "Defter köşesinin oluşturduğu açı 90 derecedir.", etiket: "geometri" },
+      { id: "S4-4", sinif: 4, tema: "Sayılar ve Nicelikler", alt: "Yuvarlama", soru: "376 sayısının en yakın onluğa yuvarlanmış hali hangisidir?", sec: ["370", "380", "300", "400"], dogru: "380", ipucu: "Birler basamağı 6 olduğu için bir üst onluğa yuvarlanır.", etiket: "dort_islem" },
+
+      { id: "S5-1", sinif: 5, tema: "Sayılar ve Nicelikler", alt: "Kesirler", soru: "Bir bütün 8 eş parçaya bölünüp 3 parçası boyanırsa boyalı kısmı gösteren kesir hangisidir?", sec: ["3/8", "8/3", "3/5", "5/8"], dogru: "3/8", ipucu: "Payda toplam parça (8), pay boyalı parça (3).", etiket: "kesirler" },
+      { id: "S5-2", sinif: 5, tema: "İşlemlerle Cebirsel Düşünme", alt: "Örüntüler", soru: "4, 7, 10, 13, ... örüntüsünde sıradaki sayı kaçtır?", sec: ["15", "16", "17", "19"], dogru: "16", ipucu: "Her adımda sayı 3 artıyor; 13 + 3 = ?", etiket: "cebir" },
+      { id: "S5-3", sinif: 5, tema: "Geometrik Nicelikler", alt: "Alan", soru: "Kısa kenarı 6 cm, uzun kenarı 9 cm olan dikdörtgenin alanı kaç cm²'dir?", sec: ["30", "45", "54", "60"], dogru: "54", ipucu: "Alan = kısa kenar × uzun kenar (6 × 9).", etiket: "geometri" },
+      { id: "S5-4", sinif: 5, tema: "Veri ve Olasılık", alt: "Veri Okuma", soru: "12 kişi futbol, 8 kişi basketbol, 5 kişi voleybol seviyorsa toplam kaç kişi ankete katılmıştır?", sec: ["20", "24", "25", "27"], dogru: "25", ipucu: "12 + 8 + 5 işlemini yap.", etiket: "veri" },
+
+      /* Ondalık Sayılar Soru Havuzundan Eklenenler (5. Sınıf) */
+      { id: "OND-1", sinif: 5, tema: "Sayılar ve Nicelikler", alt: "Ondalık Karşılaştırma", soru: "1 kilometrelik parkurda Deniz 0,4 km, Ece 0,62 km, Mert 0,385 km koştu. En uzağa kim koştu?", sec: ["Deniz (0,4)", "Ece (0,62)", "Mert (0,385)"], dogru: "Ece (0,62)", ipucu: "Basamak sayısını eşitleyip karşılaştır: 0,400 • 0,620 • 0,385.", etiket: "kesirler", hataNotu: { "Mert (0,385)": "Virgülden sonrasını tam sayı gibi okuma (385 en büyük) hatası olabilir.", "Deniz (0,4)": "Basamağı az olanı daha büyük sanma hatası olabilir." } },
+      { id: "OND-2", sinif: 5, tema: "Sayılar ve Nicelikler", alt: "Ondalık Toplama", soru: "Alanı 1 m² olan panoya 0,4 m² mavi ve 0,25 m² sarı kâğıt üst üste gelmeden yapıştırıldı. Toplam kaç m² kaplandı?", sec: ["0,29", "0,65", "0,425", "0,7"], dogru: "0,65", ipucu: "Virgülleri alt alta hizala: 0,40 + 0,25.", etiket: "kesirler", hataNotu: { "0,29": "Basamakları hizalamadan 4 ile 25'i toplama hatası olabilir." } },
+      { id: "OND-4", sinif: 5, tema: "Sayılar ve Nicelikler", alt: "Ondalık Bütün", soru: "Bulaşık makinesinde yıkananların tamamı 1,0'dır. 0,4'ü tabak, 0,25'i çatal-bıçak, 0,2'si bardak ve geri kalanı tenceredir. Tencerenin payı nedir?", sec: ["0,15", "0,85", "0,69", "0,25"], dogru: "0,15", ipucu: "Önce diğerlerini topla (0,40 + 0,25 + 0,20 = 0,85), sonra 1,00'dan çıkar.", etiket: "kesirler", hataNotu: { "0,85": "Payları toplayıp bütünden (1,0) çıkarmama hatası olabilir.", "0,69": "Basamakları hizalamadan 4 + 25 + 2 = 31 bulup 1,0'dan çıkarma hatası olabilir." } },
+
+      { id: "S6-1", sinif: 6, tema: "Sayılar ve Nicelikler", alt: "Asal Sayılar", soru: "Aşağıdaki sayılardan hangisi asal sayıdır?", sec: ["9", "15", "17", "21"], dogru: "17", ipucu: "Yalnızca 1'e ve kendisine bölünen sayıyı bul.", etiket: "tam_sayilar" },
+      { id: "S6-2", sinif: 6, tema: "Sayılar ve Nicelikler", alt: "Kesir İşlemleri", soru: "1/2 + 1/4 işleminin sonucu nedir?", sec: ["2/6", "3/4", "1/6", "2/4"], dogru: "3/4", ipucu: "1/2'yi 2 ile genişletip 2/4 yap, sonra 1/4 ile topla.", etiket: "kesirler" },
+      { id: "S6-3", sinif: 6, tema: "İşlemlerle Cebirsel Düşünme", alt: "Cebirsel İfade", soru: "x = 5 için 3x + 2 ifadesinin değeri kaçtır?", sec: ["15", "17", "19", "12"], dogru: "17", ipucu: "3 × 5 + 2 işlemini sırayla hesapla.", etiket: "cebir" },
+      { id: "S6-4", sinif: 6, tema: "Geometrik Nicelikler", alt: "Üçgen Alanı", soru: "Tabanı 8 cm, yüksekliği 5 cm olan üçgenin alanı kaç cm²'dir?", sec: ["40", "20", "13", "24"], dogru: "20", ipucu: "Üçgen alanı = (taban × yükseklik) / 2.", etiket: "geometri" },
+
+      /* Ondalık Sayılar Soru Havuzundan Eklenenler (6. Sınıf) */
+      { id: "OND-3", sinif: 6, tema: "Geometrik Nicelikler", alt: "Ondalık Alan & Çarpma", soru: "Eni 0,2 metre, boyu 0,3 metre olan dikdörtgen bir etiketin alanı kaç m²'dir?", sec: ["0,06", "0,6", "0,5", "1"], dogru: "0,06", ipucu: "0,2 × 0,3 işleminde toplam 2 ondalık basamak vardır (2 × 3 = 6 → 0,06).", etiket: "geometri", hataNotu: { "0,6": "2 × 3 = 6 bulup virgülü toplamadaki gibi yerleştirme hatası olabilir.", "0,5": "Çarpmak yerine en ile boyu toplama hatası olabilir.", "1": "Alan yerine çevre hesaplama hatası olabilir." } },
+      { id: "OND-5", sinif: 6, tema: "Sayılar ve Nicelikler", alt: "Ondalık Problem", soru: "Toplam 6.000,00 TL'lik doğal gaz faturasından Kadriye Hanım 1.250,50 TL, Okyay Bey 1.000,60 TL, Ela Hanım 1.992,40 TL ödedi. Haluk Amca kaç TL ödedi?", sec: ["1.756,50 TL", "4.243,50 TL", "1.656,50 TL", "2.000,00 TL"], dogru: "1.756,50 TL", ipucu: "Önce üç kişinin ödediğini topla (4.243,50), sonra 6.000,00 TL'den çıkar.", etiket: "dort_islem", hataNotu: { "4.243,50 TL": "Diğer üç kişinin ödemelerini toplayıp toplam faturadan çıkarmama hatası olabilir." } },
+
+      { id: "S7-1", sinif: 7, tema: "Sayılar ve Nicelikler", alt: "Tam Sayılar", soru: "(-6) + (+11) işleminin sonucu nedir?", sec: ["-5", "+5", "+17", "-17"], dogru: "+5", ipucu: "Sayı doğrusunda -6'dan sağa 11 birim git.", etiket: "tam_sayilar" },
+      { id: "S7-2", sinif: 7, tema: "İşlemlerle Cebirsel Düşünme", alt: "Denklemler", soru: "2x + 4 = 14 denkleminde x kaçtır?", sec: ["4", "5", "6", "7"], dogru: "5", ipucu: "2x = 10 bulunur; her iki tarafı 2'ye böl.", etiket: "cebir" },
+      { id: "S7-3", sinif: 7, tema: "Sayılar ve Nicelikler", alt: "Yüzdeler", soru: "200 sayısının %25'i kaçtır?", sec: ["25", "40", "50", "75"], dogru: "50", ipucu: "%25 çeyrek (1/4) demektir; 200'ü 4'e böl.", etiket: "tam_sayilar" },
+      { id: "S7-4", sinif: 7, tema: "Geometrik Şekiller", alt: "Üçgen Açıları", soru: "Bir üçgenin iç açıları toplamı kaç derecedir?", sec: ["90°", "180°", "270°", "360°"], dogru: "180°", ipucu: "Üçgenin iç açıları toplamı her zaman 180°'dir.", etiket: "geometri" },
+
+      { id: "S8-1", sinif: 8, tema: "Sayılar ve Nicelikler", alt: "Üslü İfadeler", soru: "2³ × 2² işleminin sonucu aşağıdakilerden hangisidir?", sec: ["2⁵", "2⁶", "4⁵", "4⁶"], dogru: "2⁵", ipucu: "Tabanlar aynıysa çarpma işleminde üsler toplanır (3 + 2).", etiket: "uslu_karekok" },
+      { id: "S8-2", sinif: 8, tema: "Sayılar ve Nicelikler", alt: "Kareköklü İfadeler", soru: "√49 + √16 işleminin sonucu nedir?", sec: ["9", "11", "13", "15"], dogru: "11", ipucu: "√49 = 7 ve √16 = 4 değerlerini topla.", etiket: "uslu_karekok" },
+      { id: "S8-3", sinif: 8, tema: "Veri ve Olasılık", alt: "Olasılık", soru: "3 kırmızı ve 5 mavi top bulunan torbadan rastgele çekilen topun kırmızı olma olasılığı nedir?", sec: ["3/5", "3/8", "5/8", "1/3"], dogru: "3/8", ipucu: "İstenen (3) / toplam top sayısı (3 + 5 = 8).", etiket: "veri" },
+      { id: "S8-4", sinif: 8, tema: "İşlemlerle Cebirsel Düşünme", alt: "Özdeşlikler", soru: "(x + 3)² açılımı aşağıdakilerden hangisidir?", sec: ["x² + 9", "x² + 6x + 9", "x² + 3x + 9", "2x + 6"], dogru: "x² + 6x + 9", ipucu: "(a + b)² = a² + 2ab + b² kuralını uygula.", etiket: "cebir" }
+    ];
+
+    const VIDEOS = [
+      { title: "Kesirler Konu Anlatımı", tag: "kesirler", desc: "Kesirleri görsel parçalarla adım adım açıklar. (Senin ekleyeceğin video burada açılacak.)" },
+      { title: "Dört İşlem ve Problem Çözme", tag: "dort_islem", desc: "İşlem adımlarını sadeleştirerek pratik kazandırır. (Senin ekleyeceğin video burada açılacak.)" },
+      { title: "Cebirsel İfadeler ve Denklemler", tag: "cebir", desc: "Örüntü ve denklem adımlarını rahat anlatır. (Senin ekleyeceğin video burada açılacak.)" },
+      { title: "Geometri: Şekiller, Alan ve Çevre", tag: "geometri", desc: "Çizimlerle alan, çevre ve açı mantığını gösterir. (Senin ekleyeceğin video burada açılacak.)" },
+      { title: "Tam Sayılar, Asal Sayılar & Yüzdeler", tag: "tam_sayilar", desc: "Sayı doğrusu ve yüzde ilişkilerini örnekler. (Senin ekleyeceğin video burada açılacak.)" },
+      { title: "Üslü ve Kareköklü İfadeler", tag: "uslu_karekok", desc: "Temel kuralları sakin örneklerle pekiştirir. (Senin ekleyeceğin video burada açılacak.)" },
+      { title: "Veri Analizi ve Olasılık", tag: "veri", desc: "Tablo, grafik ve olasılık sorularını açar. (Senin ekleyeceğin video burada açılacak.)" },
+      { title: "Matematik Kaygısıyla Baş Etme", tag: "kaygi", desc: "Ders ve sınav öncesi heyecanı azaltmaya yardımcı olur. (Senin ekleyeceğin video burada açılacak.)" }
+    ];
+
+    /* ==========================================
+       DURUM & YARDIMCILAR
+    ========================================== */
+    const app = {
+      name: "",
+      grade: 5,
+      mood: "calm",
+      themeMode: "auto",
+      buddyId: "tavsan",
+      tipIdx: 0,
+      stars: 0,
+      anxAns: {},
+      testQs: [],
+      testIdx: 0,
+      testLog: [],
+      report: null,
+      pracDone: 0,
+      pracRight: 0,
+      pracCurr: null,
+      pickedCards: [],
+      matchedCount: 0
+    };
+
+    const breath = { active: false, phase: 0, sec: 4, cycles: 0, timer: null };
+    const PHASES = [
+      { cls: "inhale", name: "Nefes Al", sec: 4, lineKey: "bInhale", guide: "Çember büyürken burnundan sakin bir nefes al." },
+      { cls: "hold", name: "Tut", sec: 4, lineKey: "bHold", guide: "4 saniye yumuşakça tut ve gevşe." },
+      { cls: "exhale", name: "Yavaşça Ver", sec: 4, lineKey: "bExhale", guide: "Çember küçülürken nefesini yavaşça ver." }
+    ];
+
+    const buddy = () => BUDDIES.find(b => b.id === app.buddyId) || BUDDIES[0];
+    const tier = () => (app.grade <= 4 ? "primary" : "middle");
+
+    function toast(msg) {
+      const el = document.getElementById("noteToast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
+    }
+
+    function applyPaperTheme() {
+      document.body.classList.remove("theme-calm", "theme-anxious", "theme-shy", "theme-tired");
+      if (app.themeMode !== "auto") {
+        document.body.classList.add(app.themeMode);
+      } else {
+        const found = MOOD_LIST.find(m => m.id === app.mood) || MOOD_LIST[0];
+        document.body.classList.add(found.cls);
+      }
+    }
+
+    function go(id) {
+      if (id !== "breath") bPause();
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("screen-" + id).classList.add("active");
+      document.getElementById("defNav").classList.toggle("hidden", id === "intro");
+
+      document.querySelectorAll(".def-tab[data-tab]").forEach(btn => {
+        const active = btn.dataset.tab === id || (id === "test" && btn.dataset.tab === "anxiety");
+        btn.classList.toggle("picked-ink", active);
+      });
+
+      paintBuddies();
+      if (id === "hub") paintHub();
+      if (id === "breath") paintBreath();
+      if (id === "practice") {
+        if (!app.pracCurr) loadPracQ();
+        setTimeout(() => initPad("pracCanvas"), 60);
+      }
+      if (id === "test") {
+        setTimeout(() => initPad("testCanvas"), 60);
+      }
+      if (id === "games") {
+        if (!document.getElementById("balloonField").children.length) newBalloonRound();
+        if (!document.getElementById("matchBoard").children.length) buildMatchBoard();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function paintBuddies() {
+      const b = buddy();
+      const art = buddySvg(b.id);
+      ["hubBuddyArt", "breathBuddyArt", "pracBuddyArt", "gameBuddyArt", "anxBuddyArt", "testBuddyArt", "repBuddyArt"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = art;
+      });
+      const setT = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      setT("hubBuddySpeech", b.hubLine);
+      setT("pracBuddyLine", b.pracLine);
+      setT("gameBuddyLine", b.gameLine);
+      setT("anxBuddyLine", b.anxLine);
+      setT("testBuddyLine", b.testLine);
+    }
+
+    /* ==========================================
+       İŞLEM / KARALAMA DEFTERİ (CANVAS)
+    ========================================== */
+    const padState = {
+      pracCanvas: { color: "#232a33", drawing: false, ready: false },
+      testCanvas: { color: "#232a33", drawing: false, ready: false }
+    };
+
+    function initPad(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const st = padState[canvasId];
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 2.6;
+      drawPadGrid(ctx, rect.width, rect.height);
+
+      if (st.ready) return;
+      st.ready = true;
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const touch = e.touches ? e.touches[0] : e;
+        return { x: touch.clientX - r.left, y: touch.clientY - r.top };
+      };
+
+      const start = (e) => {
+        e.preventDefault();
+        st.drawing = true;
+        const p = getPos(e);
+        const c = canvas.getContext("2d");
+        c.strokeStyle = st.color;
+        c.beginPath();
+        c.moveTo(p.x, p.y);
+      };
+
+      const move = (e) => {
+        if (!st.drawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        const c = canvas.getContext("2d");
+        c.lineTo(p.x, p.y);
+        c.stroke();
+      };
+
+      const stop = () => { st.drawing = false; };
+
+      canvas.addEventListener("mousedown", start);
+      canvas.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", stop);
+      canvas.addEventListener("touchstart", start, { passive: false });
+      canvas.addEventListener("touchmove", move, { passive: false });
+      window.addEventListener("touchend", stop);
+    }
+
+    function drawPadGrid(ctx, w, h) {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#fffdf9";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#ede4d3";
+      ctx.lineWidth = 1;
+      for (let x = 20; x < w; x += 20) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 20; y < h; y += 20) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.lineWidth = 2.6;
+    }
+
+    function setPadColor(canvasId, color) {
+      if (padState[canvasId]) padState[canvasId].color = color;
+    }
+
+    function clearPad(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      drawPadGrid(canvas.getContext("2d"), rect.width, rect.height);
+    }
+
+    /* ==========================================
+       GİRİŞ & DEFTER MERKEZİ
+    ========================================== */
+    function renderIntroChoices() {
+      const moodWrap = document.getElementById("moodChoices");
+      moodWrap.innerHTML = MOOD_LIST.map(m => `
+        <button type="button" onclick="pickMood('${m.id}')"
+          class="paper-btn px-3 py-2 text-xs cursor-pointer ${app.mood === m.id ? "picked-ink" : ""}">
+          ${m.label}
+        </button>
+      `).join("");
+
+      const charWrap = document.getElementById("charChoices");
+      charWrap.innerHTML = BUDDIES.map(b => `
+        <button type="button" onclick="pickBuddy('${b.id}')"
+          class="p-2 rounded-xl border-2 border-[var(--ink)] bg-[#fffdf9] cursor-pointer flex flex-col items-center gap-1 ${app.buddyId === b.id ? "bg-[var(--highlight)] shadow-[2px_2px_0_var(--ink)]" : ""}">
+          <div class="w-12 h-12">${buddySvg(b.id)}</div>
+          <span class="text-[10px] font-extrabold leading-tight text-center">${b.name}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("charBioLine").textContent = buddy().bio;
+    }
+
+    function pickMood(id) {
+      app.mood = id;
+      applyPaperTheme();
+      renderIntroChoices();
+    }
+
+    function pickBuddy(id) {
+      app.buddyId = id;
+      renderIntroChoices();
+    }
+
+    function saveIntroAndGoHub() {
+      app.name = document.getElementById("inName").value.trim() || "Öğrenci";
+      app.grade = Number(document.getElementById("inGrade").value) || 5;
+      applyPaperTheme();
+      go("hub");
+    }
+
+    function paintHub() {
+      const moodLabel = (MOOD_LIST.find(m => m.id === app.mood) || MOOD_LIST[0]).label;
+      document.getElementById("hubMetaTag").textContent = `${app.name || "Öğrenci"} • ${app.grade}. Sınıf • Mod: ${moodLabel}`;
+      document.getElementById("hubTipLine").textContent = NOTES[app.tipIdx % NOTES.length];
+
+      const repEl = document.getElementById("hubReportBox");
+      if (app.report) {
+        repEl.textContent = `Başarı: %${app.report.pct} • Kaygı: ${app.report.anxLabel} • Öncelikli konu: ${app.report.weakTopic}`;
+      } else {
+        repEl.textContent = "Henüz bir değerlendirme yapılmadı. Kaygı + Maarif Testi ile başlayabilirsin.";
+      }
+    }
+
+    function nextTip() {
+      app.tipIdx = (app.tipIdx + 1) % NOTES.length;
+      document.getElementById("hubTipLine").textContent = NOTES[app.tipIdx];
+    }
+
+    /* ==========================================
+       4-4-4 NEFES EGZERSİZİ
+    ========================================== */
+    function paintBreath() {
+      const p = PHASES[breath.phase];
+      const dial = document.getElementById("breathDial");
+      dial.classList.remove("inhale", "hold", "exhale");
+      if (breath.active) dial.classList.add(p.cls);
+
+      document.getElementById("bPhase").textContent = breath.active ? p.name : "Hazır";
+      document.getElementById("bSec").textContent = breath.sec;
+      document.getElementById("bCycles").textContent = breath.cycles;
+      document.getElementById("bGuide").textContent = p.guide;
+      document.getElementById("breathBuddyLine").textContent = breath.active ? buddy()[p.lineKey] : buddy().bReady;
+    }
+
+    function bStart() {
+      if (breath.active) return;
+      breath.active = true;
+      paintBreath();
+      breath.timer = setInterval(() => {
+        breath.sec -= 1;
+        if (breath.sec <= 0) {
+          breath.phase = (breath.phase + 1) % PHASES.length;
+          if (breath.phase === 0) breath.cycles += 1;
+          breath.sec = PHASES[breath.phase].sec;
+        }
+        paintBreath();
+      }, 1000);
+    }
+
+    function bPause() {
+      breath.active = false;
+      clearInterval(breath.timer);
+      breath.timer = null;
+      paintBreath();
+    }
+
+    function bReset() {
+      bPause();
+      breath.phase = 0;
+      breath.sec = 4;
+      breath.cycles = 0;
+      paintBreath();
+    }
+
+    /* ==========================================
+       KUTLAMA ANİMASYONU
+    ========================================== */
+    function showCelebration(boxId, message) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      const old = box.querySelector(".stamp-overlay");
+      if (old) old.remove();
+
+      const overlay = document.createElement("div");
+      overlay.className = "stamp-overlay";
+      const glyphs = ["+", "×", "★", "✓", "÷", "∑"];
+      const floating = glyphs.map((g, i) => {
+        const dx = ((i % 2 === 0 ? -1 : 1) * (50 + i * 16)) + "px";
+        const dy = (-60 - i * 12) + "px";
+        const rot = (i % 2 === 0 ? -18 : 18) + "deg";
+        return `<span class="drift-glyph text-xl text-[var(--accent)]" style="--dx:${dx};--dy:${dy};--rot:${rot};">${g}</span>`;
+      }).join("");
+
+      overlay.innerHTML = `
+        ${floating}
+        <div class="w-20 h-20 stamp-char mb-2">${buddySvg(app.buddyId)}</div>
+        <p class="font-hand text-3xl font-bold text-[var(--accent)]">${message}</p>
+        <button type="button" class="paper-btn mt-3 px-4 py-1.5 text-xs cursor-pointer" onclick="this.parentElement.remove()">Devam Et</button>
+      `;
+      box.appendChild(overlay);
+    }
+
+    /* ==========================================
+       SERBEST SORU SAYFASI
+    ========================================== */
+    function getFilteredPracQuestions() {
+      const g = document.getElementById("fGrade").value;
+      const t = document.getElementById("fTheme").value;
+      return QUESTIONS.filter(q => {
+        const okG = g === "all" || q.sinif === Number(g);
+        const okT = t === "all" || q.tema.toLowerCase().includes(t.toLowerCase());
+        return okG && okT;
+      });
+    }
+
+    function loadPracQ() {
+      const pool = getFilteredPracQuestions();
+      const box = document.getElementById("pracBox");
+      const hint = document.getElementById("pracHint");
+      hint.classList.add("hidden");
+      const pNote = document.getElementById("pracNote");
+      if (pNote) pNote.value = "";
+
+      if (!pool.length) {
+        box.innerHTML = `<p class="text-sm font-bold text-[var(--ink-soft)]">Bu filtrede soru bulunamadı. Farklı bir sınıf veya tema seç.</p>`;
+        return;
+      }
+
+      const q = pool[Math.floor(Math.random() * pool.length)];
+      app.pracCurr = q;
+      hint.textContent = buddy().hintTag + q.ipucu;
+
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded border border-[var(--ink)] bg-[var(--accent-tint)]">${q.sinif}. Sınıf</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded border border-[var(--ink)] bg-[#fffdf9]">${q.tema} • ${q.alt}</span>
+        </div>
+        <h3 class="text-base sm:text-lg font-extrabold mb-4 leading-snug">${q.soru}</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${q.sec.map(opt => `
+            <button type="button" onclick="answerPrac(this, '${opt.replace(/'/g, "\\'")}')"
+              class="paper-btn px-4 py-3 text-left text-sm cursor-pointer">${opt}</button>
+          `).join("")}
+        </div>
+        <p id="pracFeedback" class="mt-4 text-xs sm:text-sm font-bold min-h-[20px]"></p>
+      `;
+    }
+
+    function answerPrac(btn, picked) {
+      const q = app.pracCurr;
+      if (!q) return;
+      const box = document.getElementById("pracBox");
+      if (box.dataset.answered === "1" && app.pracCurr.id === box.dataset.qid) return;
+      box.dataset.answered = "1";
+      box.dataset.qid = q.id;
+
+      const allBtns = box.querySelectorAll("button.paper-btn");
+      allBtns.forEach(b => {
+        b.disabled = true;
+        if (b.textContent.trim() === q.dogru) b.classList.add("opt-right");
+      });
+
+      app.pracDone += 1;
+      const fb = document.getElementById("pracFeedback");
+      if (picked === q.dogru) {
+        app.pracRight += 1;
+        app.stars += 1;
+        document.getElementById("starCount").textContent = app.stars;
+        btn.classList.add("opt-right");
+        fb.textContent = "Harika! Doğru cevap.";
+        showCelebration("pracBox", "Süpersin! Doğru çözdün.");
+      } else {
+        btn.classList.add("opt-wrong");
+        const note = (q.hataNotu && q.hataNotu[picked]) ? " Olası neden: " + q.hataNotu[picked] : "";
+        fb.textContent = `Doğru cevap: ${q.dogru}.${note}`;
+        document.getElementById("pracHint").classList.remove("hidden");
+      }
+
+      document.getElementById("pracCounter").textContent = `Çözülen: ${app.pracDone} • Doğru: ${app.pracRight}`;
+    }
+
+    function revealPracHint() {
+      document.getElementById("pracHint").classList.remove("hidden");
+    }
+
+    /* ==========================================
+       OYUN KÖŞESİ (BALON & EŞLEŞTİRME)
+    ========================================== */
+    function pickGame(which) {
+      const isBalloon = which === "balloon";
+      document.getElementById("paneBalloon").classList.toggle("hidden", !isBalloon);
+      document.getElementById("paneMatch").classList.toggle("hidden", isBalloon);
+      document.getElementById("gTabBalloon").classList.toggle("picked-ink", isBalloon);
+      document.getElementById("gTabMatch").classList.toggle("picked-ink", !isBalloon);
+    }
+
+    function newBalloonRound() {
+      const a = 2 + Math.floor(Math.random() * (app.grade <= 3 ? 8 : 12));
+      const b = 2 + Math.floor(Math.random() * (app.grade <= 3 ? 8 : 10));
+      const isMul = Math.random() > 0.45;
+      const ans = isMul ? a * b : a + b;
+      const op = isMul ? "×" : "+";
+
+      document.getElementById("balloonQ").textContent = `${a} ${op} ${b} = ?`;
+      document.getElementById("balloonMsg").textContent = "";
+
+      const opts = new Set([ans]);
+      while (opts.size < 4) {
+        const fake = ans + (Math.floor(Math.random() * 9) - 4);
+        if (fake > 0 && fake !== ans) opts.add(fake);
+      }
+
+      const colors = ["#d6f5ec", "#e8ecfa", "#ffe0eb", "#ffefd1"];
+      const field = document.getElementById("balloonField");
+      field.innerHTML = [...opts].sort(() => Math.random() - 0.5).map((val, i) => `
+        <button type="button" onclick="popBalloon(this, ${val}, ${ans})"
+          class="w-20 h-24 rounded-full border-2 border-[var(--ink)] font-mono-num text-xl font-bold shadow-[3px_3px_0_var(--ink)] hover:-translate-y-1 transition cursor-pointer"
+          style="background:${colors[i % colors.length]}">${val}</button>
+      `).join("");
+    }
+
+    function popBalloon(btn, val, ans) {
+      const msg = document.getElementById("balloonMsg");
+      if (val === ans) {
+        app.stars += 1;
+        document.getElementById("starCount").textContent = app.stars;
+        btn.classList.add("opt-right");
+        msg.textContent = "Harika! Balonu doğru patlattın (+1 yıldız).";
+        setTimeout(newBalloonRound, 900);
+      } else {
+        btn.classList.add("opt-wrong");
+        const calm = document.getElementById("calmBalloonCheck").checked;
+        msg.textContent = calm ? "Olsun, bir kez daha dene!" : "Yanlış balon, tekrar dene.";
+      }
+    }
+
+    function buildMatchBoard() {
+      const pairs = [
+        ["1/2", "Yarım"],
+        ["1/4", "Çeyrek"],
+        ["4 × 3", "12"],
+        ["18 + 6", "24"]
+      ];
+      const deck = [];
+      pairs.forEach(([l, r], idx) => {
+        deck.push({ id: idx, text: l });
+        deck.push({ id: idx, text: r });
+      });
+      deck.sort(() => Math.random() - 0.5);
+
+      app.pickedCards = [];
+      app.matchedCount = 0;
+      document.getElementById("matchScore").textContent = "0 / 4";
+
+      const board = document.getElementById("matchBoard");
+      board.innerHTML = deck.map((c, i) => `
+        <button type="button" data-pair="${c.id}" data-idx="${i}" onclick="clickMatchCard(this)"
+          class="paper-btn h-20 text-sm sm:text-base font-mono-num cursor-pointer">${c.text}</button>
+      `).join("");
+    }
+
+    function clickMatchCard(btn) {
+      if (btn.classList.contains("card-done") || app.pickedCards.includes(btn) || app.pickedCards.length >= 2) return;
+      btn.classList.add("picked-ink");
+      app.pickedCards.push(btn);
+
+      if (app.pickedCards.length === 2) {
+        const [a, b] = app.pickedCards;
+        if (a.dataset.pair === b.dataset.pair) {
+          a.classList.remove("picked-ink");
+          b.classList.remove("picked-ink");
+          a.classList.add("card-done");
+          b.classList.add("card-done");
+          app.matchedCount += 1;
+          app.stars += 1;
+          document.getElementById("starCount").textContent = app.stars;
+          document.getElementById("matchScore").textContent = `${app.matchedCount} / 4`;
+          app.pickedCards = [];
+          if (app.matchedCount === 4) toast("Tebrikler! Tüm kartları eşleştirdin.");
+        } else {
+          setTimeout(() => {
+            a.classList.remove("picked-ink");
+            b.classList.remove("picked-ink");
+            app.pickedCards = [];
+          }, 600);
+        }
+      }
+    }
+
+    /* ==========================================
+       KAYGI ANKETİ & MAARİF TESTİ
+    ========================================== */
+    function openAnxiety() {
+      const t = tier();
+      const scale = ANX_SCALES[t];
+      const items = ANX_BANK[t];
+      document.getElementById("anxHeading").textContent = `${app.grade}. Sınıf Matematik Kaygı Kontrolü`;
+
+      const wrap = document.getElementById("anxList");
+      wrap.innerHTML = items.map((item, idx) => `
+        <div class="p-4 rounded-xl border-2 border-[var(--ink)] bg-[#fffdf9] space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-extrabold">${idx + 1}. ${item.text}</span>
+            <span class="font-mono-num text-[10px] font-bold px-2 py-0.5 rounded border border-[var(--ink)] bg-[var(--accent-tint)]">${item.dim}</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${scale.map(s => `
+              <button type="button" onclick="setAnx('${item.id}', ${s.val}, this)"
+                class="paper-btn px-3 py-1.5 text-[11px] sm:text-xs cursor-pointer ${app.anxAns[item.id] === s.val ? "picked-ink" : ""}">
+                ${s.label}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      go("anxiety");
+    }
+
+    function setAnx(qId, val, btn) {
+      app.anxAns[qId] = val;
+      btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("picked-ink"));
+      btn.classList.add("picked-ink");
+    }
+
+    function startLevelTest() {
+      const items = ANX_BANK[tier()];
+      if (Object.keys(app.anxAns).length < items.length) {
+        toast("Lütfen tüm kaygı sorularını cevapla.");
+        return;
+      }
+      app.testQs = QUESTIONS.filter(q => q.sinif === app.grade);
+      if (!app.testQs.length) app.testQs = QUESTIONS.slice(0, 4);
+      app.testIdx = 0;
+      app.testLog = [];
+      renderTestQ();
+      go("test");
+    }
+
+    function renderTestQ() {
+      const q = app.testQs[app.testIdx];
+      const total = app.testQs.length;
+      document.getElementById("testCounterBadge").textContent = `Soru ${app.testIdx + 1} / ${total}`;
+      document.getElementById("testBar").style.width = `${Math.round(((app.testIdx) / total) * 100)}%`;
+
+      const hint = document.getElementById("testHint");
+      hint.classList.add("hidden");
+      hint.textContent = buddy().hintTag + q.ipucu;
+      const tNote = document.getElementById("testNote");
+      if (tNote) tNote.value = "";
+
+      const nextBtn = document.getElementById("btnTestNext");
+      nextBtn.disabled = true;
+      nextBtn.textContent = app.testIdx === total - 1 ? "Raporu Oluştur →" : "Sonraki Soru →";
+
+      const box = document.getElementById("testBox");
+      box.dataset.answered = "0";
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded border border-[var(--ink)] bg-[var(--accent-tint)]">${q.sinif}. Sınıf</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded border border-[var(--ink)] bg-[#fffdf9]">${q.tema} • ${q.alt}</span>
+        </div>
+        <h3 class="text-base sm:text-lg font-extrabold mb-4 leading-snug">${q.soru}</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${q.sec.map(opt => `
+            <button type="button" onclick="answerTest(this, '${opt.replace(/'/g, "\\'")}')"
+              class="paper-btn px-4 py-3 text-left text-sm cursor-pointer">${opt}</button>
+          `).join("")}
+        </div>
+        <p id="testFeedback" class="mt-4 text-xs sm:text-sm font-bold min-h-[20px]"></p>
+      `;
+    }
+
+    function answerTest(btn, picked) {
+      const box = document.getElementById("testBox");
+      if (box.dataset.answered === "1") return;
+      box.dataset.answered = "1";
+
+      const q = app.testQs[app.testIdx];
+      const ok = picked === q.dogru;
+      const noteText = (document.getElementById("testNote")?.value || "").trim();
+      app.testLog.push({ q, picked, ok, noteText });
+
+      box.querySelectorAll("button.paper-btn").forEach(b => {
+        b.disabled = true;
+        if (b.textContent.trim() === q.dogru) b.classList.add("opt-right");
+      });
+
+      const fb = document.getElementById("testFeedback");
+      if (ok) {
+        btn.classList.add("opt-right");
+        fb.textContent = "Doğru cevap!";
+        showCelebration("testBox", "Aferin! Doğru bildin.");
+      } else {
+        btn.classList.add("opt-wrong");
+        const note = (q.hataNotu && q.hataNotu[picked]) ? " Olası düşünce: " + q.hataNotu[picked] : "";
+        fb.textContent = `Doğru cevap: ${q.dogru}.${note}`;
+        document.getElementById("testHint").classList.remove("hidden");
+      }
+
+      document.getElementById("btnTestNext").disabled = false;
+    }
+
+    function stepTest() {
+      if (app.testIdx < app.testQs.length - 1) {
+        app.testIdx += 1;
+        renderTestQ();
+      } else {
+        buildReport();
+        openReport();
+      }
+    }
+
+    /* ==========================================
+       RAPOR & DETAYLI HATA ANALİZİ
+    ========================================== */
+    function buildReport() {
+      const items = ANX_BANK[tier()];
+      const maxPer = tier() === "primary" ? 3 : 5;
+      const totalAnx = items.reduce((s, it) => s + (app.anxAns[it.id] || 1), 0);
+      const anxPct = Math.round((totalAnx / (items.length * maxPer)) * 100);
+      const anxLabel = anxPct < 45 ? "Düşük Kaygı" : anxPct < 70 ? "Orta Kaygı" : "Yüksek Kaygı";
+
+      let topDim = items[0].dim;
+      let topVal = -1;
+      items.forEach(it => {
+        const v = app.anxAns[it.id] || 1;
+        if (v > topVal) { topVal = v; topDim = it.dim; }
+      });
+
+      const correct = app.testLog.filter(x => x.ok).length;
+      const total = app.testLog.length || 1;
+      const pct = Math.round((correct / total) * 100);
+
+      const topicStats = {};
+      app.testLog.forEach(({ q, ok }) => {
+        if (!topicStats[q.alt]) topicStats[q.alt] = { ok: 0, total: 0, tag: q.etiket };
+        topicStats[q.alt].total += 1;
+        if (ok) topicStats[q.alt].ok += 1;
+      });
+
+      let weakTopic = "Genel Tekrar";
+      let weakTag = "dort_islem";
+      let minRatio = 2;
+      Object.entries(topicStats).forEach(([k, v]) => {
+        const r = v.ok / v.total;
+        if (r < minRatio) { minRatio = r; weakTopic = k; weakTag = v.tag; }
+      });
+
+      app.report = { pct, correct, total, anxPct, anxLabel, topDim, weakTopic, weakTag, topicStats, maxPer };
+    }
+
+    function openReport() {
+      if (!app.report) {
+        buildReport();
+      }
+      const r = app.report;
+      document.getElementById("repStudent").textContent = app.name || "Öğrenci";
+      document.getElementById("repDate").textContent = new Date().toLocaleDateString("tr-TR");
+      document.getElementById("repScore").textContent = `%${r.pct}`;
+      document.getElementById("repScoreSub").textContent = `${r.correct} / ${r.total} doğru`;
+      document.getElementById("repAnx").textContent = r.anxLabel;
+      document.getElementById("repAnxSub").textContent = `En yüksek boyut: ${r.topDim}`;
+      document.getElementById("repTopic").textContent = r.weakTopic;
+      document.getElementById("repTopicSub").textContent = "Öncelikli tekrar önerisi";
+      document.getElementById("repBuddyLine").textContent = r.anxPct >= 65 ? buddy().repHigh : buddy().repLow;
+
+      const tRows = document.getElementById("repTopicRows");
+      tRows.innerHTML = Object.entries(r.topicStats).map(([k, v]) => {
+        const p = Math.round((v.ok / v.total) * 100);
+        return `<div>
+          <div class="flex justify-between text-xs font-bold mb-1"><span>${k}</span><span class="font-mono-num">%${p}</span></div>
+          <div class="w-full h-2.5 rounded-full border border-[var(--ink)] bg-[var(--paper)] overflow-hidden">
+            <div class="h-full" style="width:${p}%; background:var(--accent);"></div>
+          </div>
+        </div>`;
+      }).join("") || `<p class="text-xs font-bold text-[var(--ink-soft)]">Henüz test çözülmedi.</p>`;
+
+      const aRows = document.getElementById("repAnxRows");
+      aRows.innerHTML = ANX_BANK[tier()].map(it => {
+        const val = app.anxAns[it.id] || 1;
+        const p = Math.round((val / r.maxPer) * 100);
+        return `<div>
+          <div class="flex justify-between text-xs font-bold mb-1"><span>${it.dim}</span><span class="font-mono-num">${val}/${r.maxPer}</span></div>
+          <div class="w-full h-2.5 rounded-full border border-[var(--ink)] bg-[var(--paper)] overflow-hidden">
+            <div class="h-full" style="width:${p}%; background:var(--highlight);"></div>
+          </div>
+        </div>`;
+      }).join("");
+
+      const errors = app.testLog.filter(x => !x.ok);
+      document.getElementById("repErrorCount").textContent = `${errors.length} Hata`;
+      const errWrap = document.getElementById("repErrorList");
+      if (!errors.length) {
+        errWrap.innerHTML = `<p class="text-xs sm:text-sm font-bold text-[var(--accent)]">Harika! Bu testte hiç yanlış cevap görünmüyor.</p>`;
+      } else {
+        errWrap.innerHTML = errors.map(({ q, picked, noteText }) => {
+          const note = (q.hataNotu && q.hataNotu[picked]) || "Sorudaki işlem adımlarını ipucuyla yeniden incele.";
+          const studentLine = noteText ? `<p class="text-xs font-semibold text-[var(--ink)]">Öğrenci notu: "${noteText}"</p>` : "";
+          return `<div class="p-3.5 rounded-xl border-2 border-[var(--ink)] bg-[var(--paper)] space-y-1">
+            <p class="text-xs font-extrabold">${q.alt}: ${q.soru}</p>
+            <p class="text-xs font-bold text-[#be123c]">Senin cevabın: ${picked} • <span class="text-[#15803d]">Doğru: ${q.dogru}</span></p>
+            ${studentLine}
+            <p class="text-xs font-semibold text-[var(--ink-soft)]">Olası düşünce: ${note}</p>
+            <p class="text-xs font-bold text-[var(--ink)]">İpucu: ${q.ipucu}</p>
+          </div>`;
+        }).join("");
+      }
+
+      const topicVid = VIDEOS.find(v => v.tag === r.weakTag) || VIDEOS[0];
+      const anxVid = VIDEOS.find(v => v.tag === "kaygi");
+      document.getElementById("repRecs").innerHTML = `
+        <div class="p-4 rounded-xl border-2 border-[var(--ink)] bg-[#fffdf9] space-y-1.5">
+          <span class="font-mono-num text-[10px] font-bold px-2 py-0.5 rounded border border-[var(--ink)] bg-[var(--highlight)]">VİDEO ALANI • KONU</span>
+          <h4 class="text-sm font-extrabold">${topicVid.title}</h4>
+          <p class="text-xs font-medium text-[var(--ink-soft)]">${topicVid.desc}</p>
+        </div>
+        <div class="p-4 rounded-xl border-2 border-[var(--ink)] bg-[#fffdf9] space-y-1.5">
+          <span class="font-mono-num text-[10px] font-bold px-2 py-0.5 rounded border border-[var(--ink)] bg-[var(--accent-tint)]">VİDEO ALANI • KAYGI</span>
+          <h4 class="text-sm font-extrabold">${anxVid.title}</h4>
+          <p class="text-xs font-medium text-[var(--ink-soft)]">${anxVid.desc}</p>
+        </div>
+        <button type="button" onclick="go('breath')" class="paper-btn p-4 text-left cursor-pointer">
+          <div class="text-sm font-extrabold">4-4-4 Nefes Molası</div>
+          <div class="text-xs font-medium text-[var(--ink-soft)] mt-0.5">Sakinleşmek için nefes egzersizine geç →</div>
+        </button>
+        <button type="button" onclick="go('games')" class="paper-btn p-4 text-left cursor-pointer">
+          <div class="text-sm font-extrabold">Stressiz Oyun Köşesi</div>
+          <div class="text-xs font-medium text-[var(--ink-soft)] mt-0.5">Balon ve eşleştirme kartlarıyla pekiştir →</div>
+        </button>
+      `;
+
+      go("report");
+    }
+
+    /* ==========================================
+       BAŞLATMA
+    ========================================== */
+    document.getElementById("themePicker").addEventListener("change", (e) => {
+      app.themeMode = e.target.value;
+      applyPaperTheme();
+    });
+
+    window.addEventListener("resize", () => {
+      if (document.getElementById("screen-practice").classList.contains("active")) initPad("pracCanvas");
+      if (document.getElementById("screen-test").classList.contains("active")) initPad("testCanvas");
+    });
+
+    renderIntroChoices();
+    applyPaperTheme();
+  </script>
+</body>
+</html>
